@@ -14,3 +14,43 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Analyzes a candidate CV against a job description and returns a structured evaluation
+ * @summary Screen a resume against a job description
+ */
+export const ScreenResumeBody = zod.object({
+  jobDescription: zod.string().describe("The job description text"),
+  candidateCV: zod.string().describe("The candidate CV\/resume text"),
+});
+
+export const screenResumeResponseMatchScoreMin = 0;
+export const screenResumeResponseMatchScoreMax = 100;
+
+export const ScreenResumeResponse = zod.object({
+  match_score: zod
+    .number()
+    .min(screenResumeResponseMatchScoreMin)
+    .max(screenResumeResponseMatchScoreMax),
+  decision: zod.enum(["SHORTLIST", "CONSIDER", "REJECT"]),
+  summary: zod.string(),
+  job_requirements: zod.object({
+    required_skills: zod.array(zod.string()),
+    preferred_skills: zod.array(zod.string()),
+    experience_level: zod.string(),
+    education: zod.string(),
+  }),
+  candidate_profile: zod.object({
+    skills: zod.array(zod.string()),
+    experience_years: zod.number(),
+    education: zod.string(),
+    projects: zod.array(zod.string()),
+  }),
+  analysis: zod.object({
+    matched_skills: zod.array(zod.string()),
+    missing_skills: zod.array(zod.string()),
+    experience_match: zod.enum(["LOW", "MEDIUM", "HIGH"]),
+    education_match: zod.enum(["LOW", "MEDIUM", "HIGH"]),
+  }),
+  recommendations: zod.array(zod.string()),
+});

@@ -6,4 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./candidateProfile";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./jobRequirements";
+export * from "./screeningAnalysis";
+export * from "./screeningAnalysisEducationMatch";
+export * from "./screeningAnalysisExperienceMatch";
+export * from "./screeningRequest";
+export * from "./screeningResult";
+export * from "./screeningResultDecision";

@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: screening
+    description: Resume screening operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /screen:
+    post:
+      operationId: screenResume
+      tags: [screening]
+      summary: Screen a resume against a job description
+      description: Analyzes a candidate CV against a job description and returns a structured evaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScreeningRequest"
+      responses:
+        "200":
+          description: Screening result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScreeningResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +65,114 @@ components:
           type: string
       required:
         - status
-
+    ScreeningRequest:
+      type: object
+      properties:
+        jobDescription:
+          type: string
+          description: The job description text
+        candidateCV:
+          type: string
+          description: The candidate CV/resume text
+      required:
+        - jobDescription
+        - candidateCV
+    JobRequirements:
+      type: object
+      properties:
+        required_skills:
+          type: array
+          items:
+            type: string
+        preferred_skills:
+          type: array
+          items:
+            type: string
+        experience_level:
+          type: string
+        education:
+          type: string
+      required:
+        - required_skills
+        - preferred_skills
+        - experience_level
+        - education
+    CandidateProfile:
+      type: object
+      properties:
+        skills:
+          type: array
+          items:
+            type: string
+        experience_years:
+          type: number
+        education:
+          type: string
+        projects:
+          type: array
+          items:
+            type: string
+      required:
+        - skills
+        - experience_years
+        - education
+        - projects
+    ScreeningAnalysis:
+      type: object
+      properties:
+        matched_skills:
+          type: array
+          items:
+            type: string
+        missing_skills:
+          type: array
+          items:
+            type: string
+        experience_match:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        education_match:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+      required:
+        - matched_skills
+        - missing_skills
+        - experience_match
+        - education_match
+    ScreeningResult:
+      type: object
+      properties:
+        match_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        decision:
+          type: string
+          enum: [SHORTLIST, CONSIDER, REJECT]
+        summary:
+          type: string
+        job_requirements:
+          $ref: "#/components/schemas/JobRequirements"
+        candidate_profile:
+          $ref: "#/components/schemas/CandidateProfile"
+        analysis:
+          $ref: "#/components/schemas/ScreeningAnalysis"
+        recommendations:
+          type: array
+          items:
+            type: string
+      required:
+        - match_score
+        - decision
+        - summary
+        - job_requirements
+        - candidate_profile
+        - analysis
+        - recommendations
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

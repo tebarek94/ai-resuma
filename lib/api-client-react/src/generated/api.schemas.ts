@@ -8,3 +8,76 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ScreeningRequest {
+  /** The job description text */
+  jobDescription: string;
+  /** The candidate CV/resume text */
+  candidateCV: string;
+}
+
+export interface JobRequirements {
+  required_skills: string[];
+  preferred_skills: string[];
+  experience_level: string;
+  education: string;
+}
+
+export interface CandidateProfile {
+  skills: string[];
+  experience_years: number;
+  education: string;
+  projects: string[];
+}
+
+export type ScreeningAnalysisExperienceMatch =
+  (typeof ScreeningAnalysisExperienceMatch)[keyof typeof ScreeningAnalysisExperienceMatch];
+
+export const ScreeningAnalysisExperienceMatch = {
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+} as const;
+
+export type ScreeningAnalysisEducationMatch =
+  (typeof ScreeningAnalysisEducationMatch)[keyof typeof ScreeningAnalysisEducationMatch];
+
+export const ScreeningAnalysisEducationMatch = {
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+} as const;
+
+export interface ScreeningAnalysis {
+  matched_skills: string[];
+  missing_skills: string[];
+  experience_match: ScreeningAnalysisExperienceMatch;
+  education_match: ScreeningAnalysisEducationMatch;
+}
+
+export type ScreeningResultDecision =
+  (typeof ScreeningResultDecision)[keyof typeof ScreeningResultDecision];
+
+export const ScreeningResultDecision = {
+  SHORTLIST: "SHORTLIST",
+  CONSIDER: "CONSIDER",
+  REJECT: "REJECT",
+} as const;
+
+export interface ScreeningResult {
+  /**
+   * @minimum 0
+   * @maximum 100
+   */
+  match_score: number;
+  decision: ScreeningResultDecision;
+  summary: string;
+  job_requirements: JobRequirements;
+  candidate_profile: CandidateProfile;
+  analysis: ScreeningAnalysis;
+  recommendations: string[];
+}
+
+export interface ErrorResponse {
+  error: string;
+}

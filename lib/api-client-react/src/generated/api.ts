@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ErrorResponse,
+  HealthStatus,
+  ScreeningRequest,
+  ScreeningResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,90 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Analyzes a candidate CV against a job description and returns a structured evaluation
+ * @summary Screen a resume against a job description
+ */
+export const getScreenResumeUrl = () => {
+  return `/api/screen`;
+};
+
+export const screenResume = async (
+  screeningRequest: ScreeningRequest,
+  options?: RequestInit,
+): Promise<ScreeningResult> => {
+  return customFetch<ScreeningResult>(getScreenResumeUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(screeningRequest),
+  });
+};
+
+export const getScreenResumeMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof screenResume>>,
+    TError,
+    { data: BodyType<ScreeningRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof screenResume>>,
+  TError,
+  { data: BodyType<ScreeningRequest> },
+  TContext
+> => {
+  const mutationKey = ["screenResume"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof screenResume>>,
+    { data: BodyType<ScreeningRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return screenResume(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ScreenResumeMutationResult = NonNullable<
+  Awaited<ReturnType<typeof screenResume>>
+>;
+export type ScreenResumeMutationBody = BodyType<ScreeningRequest>;
+export type ScreenResumeMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Screen a resume against a job description
+ */
+export const useScreenResume = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof screenResume>>,
+    TError,
+    { data: BodyType<ScreeningRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof screenResume>>,
+  TError,
+  { data: BodyType<ScreeningRequest> },
+  TContext
+> => {
+  return useMutation(getScreenResumeMutationOptions(options));
+};
